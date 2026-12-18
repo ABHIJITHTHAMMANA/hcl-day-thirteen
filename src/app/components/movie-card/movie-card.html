@@ -1,0 +1,98 @@
+<div
+  class="card h-100 shadow-sm movie-card"
+  appMovieHighlight="#eaf2ff"
+  [appTrendingMovie]="movie().rating"
+>
+  <div class="position-relative">
+    <img [src]="movie().poster" class="card-img-top poster" [alt]="movie().name + ' poster'" />
+    <!-- ngClass: badge colour from the status -->
+    <span class="badge position-absolute top-0 end-0 m-2 fs-6" [ngClass]="statusClasses[movie().status]">
+      {{ movie().status }}
+    </span>
+  </div>
+
+  <div class="card-body d-flex flex-column">
+    <h5 class="card-title fw-bold mb-1">{{ movie().name | uppercase }}</h5>
+
+    <div class="d-flex flex-wrap gap-1 mb-2">
+      <span class="badge text-bg-primary">{{ movie().language | lowercase }}</span>
+      <span class="badge text-bg-secondary">{{ movie().genre | titlecase }}</span>
+      <span class="badge text-bg-light border">{{ movie().duration | movieDuration }}</span>
+    </div>
+
+    <div class="small text-muted mb-1">Release: {{ movie().releaseDate | date: 'dd-MM-yyyy' }}</div>
+
+    <!-- ngStyle: colour from the rating -->
+    <div class="mb-2 fw-semibold" [ngStyle]="{ color: ratingColor() }">
+      &#9733; {{ movie().rating | number: '1.1-1' }} / 10
+    </div>
+
+    <p class="card-text small text-body-secondary">
+      {{ movie().description | slice: 0 : 100 }}<span *ngIf="movie().description.length > 100">&hellip;</span>
+    </p>
+
+    <!-- Price -->
+    <div class="mb-2">
+      <span class="fs-5 fw-bold" [ngStyle]="{ color: priceColor() }">
+        {{ movie().ticketPrice | discount: movie().discountPercentage | currency: 'INR' : 'symbol' : '1.0-0' }}
+      </span>
+      <ng-container *ngIf="movie().discountPercentage > 0">
+        <span class="text-decoration-line-through text-muted ms-2 small">
+          {{ movie().ticketPrice | currency: 'INR' : 'symbol' : '1.0-0' }}
+        </span>
+        <span class="badge text-bg-info ms-2">{{ movie().discountPercentage / 100 | percent }} off</span>
+      </ng-container>
+    </div>
+
+    <!-- Show timings (*ngFor) -->
+    <div class="mb-3" *ngIf="movie().showTimings.length > 0">
+      <div class="small text-muted mb-1">Show timings</div>
+      <div class="d-flex flex-wrap gap-1">
+        <span class="badge text-bg-light border" *ngFor="let time of movie().showTimings">{{ time }}</span>
+      </div>
+    </div>
+
+    <!-- Seat availability (progress bar) -->
+    <div class="mb-3 mt-auto">
+      <div class="d-flex justify-content-between small mb-1">
+        <span>Seats available</span>
+        <span class="fw-semibold">{{ movie().availableSeats }} / {{ movie().totalSeats }}</span>
+      </div>
+      <div
+        class="progress"
+        role="progressbar"
+        aria-label="Seat availability"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        [attr.aria-valuenow]="seatPercent()"
+      >
+        <div class="progress-bar" [ngClass]="seatBarClass()" [style.width.%]="seatPercent()"></div>
+      </div>
+    </div>
+
+    <!-- ngSwitch: message from the status -->
+    <p class="fw-semibold mb-2 status-message" [ngSwitch]="movie().status">
+      <span *ngSwitchCase="'Now Showing'" class="text-success">Book Your Tickets</span>
+      <span *ngSwitchCase="'Coming Soon'" class="text-warning-emphasis">Releasing Soon</span>
+      <span *ngSwitchCase="'Housefull'" class="text-danger">Tickets Unavailable</span>
+    </p>
+
+    <!-- ngIf: which button / message to show -->
+    <ng-container *ngIf="movie().status === 'Coming Soon'; else released">
+      <button type="button" class="btn btn-outline-secondary w-100" disabled>Advance Booking Not Started</button>
+    </ng-container>
+
+    <ng-template #released>
+      <button *ngIf="canBook(); else soldOut" type="button" class="btn btn-primary w-100" (click)="book.emit(movie())">
+        Book Now
+      </button>
+      <ng-template #soldOut>
+        <button type="button" class="btn btn-danger w-100" disabled>Sold Out</button>
+      </ng-template>
+    </ng-template>
+
+    <button type="button" class="btn btn-link btn-sm mt-2 p-0 align-self-start" (click)="details.emit(movie())">
+      Show JSON
+    </button>
+  </div>
+</div>

@@ -1,0 +1,3 @@
+/* Bootstrap is loaded from angular.json; only small global tweaks live here. */
+body { font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }
+html { scroll-behavior: smooth; }

@@ -1,0 +1,84 @@
+<section id="movies" class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+    <div>
+      <h1 class="h3 mb-0">Movies</h1>
+      <p class="text-muted mb-0">Pick a movie and book your seat.</p>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <!-- Language dropdown (Bootstrap dropdown, options created with *ngFor) -->
+      <div class="dropdown">
+        <button
+          type="button"
+          class="btn btn-outline-primary dropdown-toggle"
+          [attr.aria-expanded]="languageMenuOpen()"
+          (click)="toggleLanguageMenu()"
+        >
+          Language: {{ selectedLanguage() === 'All' ? 'All Languages' : selectedLanguage() }}
+        </button>
+        <ul class="dropdown-menu" [class.show]="languageMenuOpen()">
+          <li>
+            <button type="button" class="dropdown-item" [class.active]="selectedLanguage() === 'All'" (click)="selectLanguage('All')">
+              All Languages
+            </button>
+          </li>
+          <li *ngFor="let language of languages()">
+            <button
+              type="button"
+              class="dropdown-item"
+              [class.active]="selectedLanguage() === language"
+              (click)="selectLanguage(language)"
+            >
+              {{ language }}
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Status filter -->
+      <div class="btn-group" role="group" aria-label="Filter by status">
+        <button
+          *ngFor="let status of statusOptions"
+          type="button"
+          class="btn btn-outline-secondary"
+          [class.active]="selectedStatus() === status"
+          (click)="selectStatus(status)"
+        >
+          {{ status }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alerts -->
+  <div *ngIf="notice() as n" class="alert alert-dismissible" [ngClass]="'alert-' + n.type" role="alert">
+    {{ n.text }}
+    <button type="button" class="btn-close" aria-label="Close" (click)="closeNotice()"></button>
+  </div>
+
+  <!-- json pipe: debugging panel for the selected movie -->
+  <div *ngIf="selectedMovie() as selected" class="alert alert-secondary" role="alert">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <strong>Debug: {{ selected.name }}</strong>
+      <button type="button" class="btn btn-sm btn-outline-dark" (click)="closeDetails()">Close</button>
+    </div>
+    <pre class="mb-0 small">{{ selected | json }}</pre>
+  </div>
+
+  <p class="small text-muted">Showing {{ filteredMovies().length }} movie(s)</p>
+
+  <!-- Movie cards (responsive grid + *ngFor) -->
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4" *ngIf="filteredMovies().length > 0; else noMovies">
+    <div class="col" *ngFor="let movie of filteredMovies(); trackBy: trackById">
+      <app-movie-card [movie]="movie" (book)="onBook($event)" (details)="showDetails($event)" />
+    </div>
+  </div>
+
+  <ng-template #noMovies>
+    <div class="alert alert-warning text-center" role="alert">
+      <h2 class="h5">No Movies Found</h2>
+      <p class="mb-2">Try a different language or status.</p>
+      <button type="button" class="btn btn-warning btn-sm" (click)="resetFilters()">Clear filters</button>
+    </div>
+  </ng-template>
+</section>
